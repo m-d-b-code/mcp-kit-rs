@@ -1,0 +1,17 @@
+#!/bin/sh
+# Le sujet d'un commit suit la convention d'AGENTS.md : `type(portée)?!?: sujet`.
+# Les fusions, `fixup!`/`squash!` et les `Revert "…"` de git passent tels quels.
+set -e
+
+subject=$(sed -n '/^[^#]/{p;q;}' "$1")
+
+case "$subject" in
+  Merge\ * | Revert\ \"* | fixup!\ * | squash!\ * | amend!\ *) exit 0 ;;
+esac
+
+types='feat|fix|refactor|perf|test|docs|chore|style|build|ci|revert'
+if ! printf '%s\n' "$subject" | grep -Eq "^($types)(\([^)]+\))?!?: [^ ]"; then
+  echo "Sujet de commit hors convention : « $subject »" >&2
+  echo "Attendu : <$types>(portée)?: sujet à l'infinitif, en français." >&2
+  exit 1
+fi

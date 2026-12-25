@@ -1,0 +1,27 @@
+#!/bin/sh
+# The same check as the CI, before the push rather than after.
+# A full check costs minutes, and from 10 min of silence on, GitHub drops the SSH
+# connection git opened before the hook and the push is lost. So it runs only when the push
+# needs it: not for a branch deletion, not when nothing but docs changed, not for a tree that
+# scripts/check.sh already passed (it leaves a stamp: run it before pushing and the push is
+# instant).
+set -eu
+zero=0000000000000000000000000000000000000000
+stamp=$(git rev-parse --git-path check-ok)
+need=
+# Reading every ref git writes to stdin also keeps git from dying of SIGPIPE (exit 141).
+while read -r _local_ref local_sha _remote_ref remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue
+  if [ -f "$stamp" ] && [ "$(git rev-parse "$local_sha^{tree}")" = "$(cat "$stamp")" ]; then
+    continue
+  fi
+  base=$remote_sha
+  if [ "$base" = "$zero" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+    base=$(git merge-base "$local_sha" origin/HEAD 2>/dev/null) || { need=1; continue; }
+  fi
+  if git diff --name-only "$base" "$local_sha" | grep -qvE '(\.md|^LICENSE)$'; then
+    need=1
+  fi
+done
+[ -z "$need" ] && exit 0
+exec scripts/check.sh

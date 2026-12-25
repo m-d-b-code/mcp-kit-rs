@@ -1,0 +1,5 @@
+# Pinned so that the hook, the CI and the image build with the same compiler and lints.
+[toolchain]
+channel = "1.100.1"
+components = ["clippy", "rustfmt"]
+profile = "minimal"

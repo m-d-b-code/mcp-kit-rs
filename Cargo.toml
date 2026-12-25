@@ -1,0 +1,67 @@
+[package]
+name = "mcp-kit"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+description = "Shared foundation of Rust MCP servers that sit behind a gateway"
+license = "MIT"
+publish = false
+
+[features]
+# A page as a browser would get it, without one (`fetch`). Off by default: it compiles BoringSSL,
+# which needs cmake, clang and a C++ compiler in the image that builds it.
+fetch = ["dep:url", "dep:wreq", "dep:wreq-util"]
+
+[dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"] }
+garde = { version = "0.23", default-features = false }
+rmcp = { version = "3.16", default-features = false, features = [
+  "server",
+  "transport-streamable-http-server",
+] }
+schemars = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+subtle = "2"
+tokio = { version = "1", features = ["macros", "net", "rt", "signal", "sync", "time"] }
+tokio-util = "0.7"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"] }
+url = { version = "2", optional = true }
+wreq = { version = "0.16", optional = true, features = [
+  "brotli",
+  "cookies",
+  "deflate",
+  "gzip",
+  "zstd",
+] }
+# Announces the compressions in the order the browser does. Without it the order is wreq's own, which
+# DataDome (Leboncoin) answers with a 403.
+wreq-util = { version = "0.2", optional = true, features = ["emulation-compression"] }
+
+[dev-dependencies]
+garde = { version = "0.23", default-features = false, features = ["derive"] }
+# No TLS: the tests only ever reach the loopback.
+reqwest = { version = "0.13", default-features = false, features = ["json"] }
+rmcp = { version = "3.16", default-features = false, features = ["macros"] }
+
+[[example]]
+name = "get"
+required-features = ["fetch"]
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+unreachable_pub = "warn"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+print_stdout = "warn"
+dbg_macro = "warn"
+todo = "warn"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"

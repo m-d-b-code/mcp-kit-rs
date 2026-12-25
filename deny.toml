@@ -1,0 +1,31 @@
+# cargo deny check: known advisories, licences, registries.
+[graph]
+all-features = false
+
+[advisories]
+yanked = "deny"
+
+[licenses]
+confidence-threshold = 0.9
+# The project itself is never published (`publish = false`).
+private = { ignore = true }
+allow = [
+  "Apache-2.0",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  # The root certificates TLS checks the carriers against (webpki-root-certs).
+  "CDLA-Permissive-2.0",
+  # ring and webpki, the TLS stack.
+  "ISC",
+  "MIT",
+  "Unicode-3.0",
+  "Zlib",
+]
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
