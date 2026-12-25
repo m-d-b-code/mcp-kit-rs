@@ -4,7 +4,7 @@ set -eu
 cd "$(dirname "$0")/.."
 
 if ! cargo deny --version >/dev/null 2>&1; then
-  echo "cargo-deny absent : cargo install --locked cargo-deny" >&2
+  echo "cargo-deny is missing: cargo install --locked cargo-deny" >&2
   exit 1
 fi
 

@@ -1,6 +1,6 @@
 #!/bin/sh
-# Le sujet d'un commit suit la convention d'AGENTS.md : `type(portée)?!?: sujet`.
-# Les fusions, `fixup!`/`squash!` et les `Revert "…"` de git passent tels quels.
+# Conventional Commits subject: `type(scope)?!?: subject`.
+# Git's own merges, `fixup!`/`squash!` and `Revert "…"` pass as they are.
 set -e
 
 subject=$(sed -n '/^[^#]/{p;q;}' "$1")
@@ -11,7 +11,7 @@ esac
 
 types='feat|fix|refactor|perf|test|docs|chore|style|build|ci|revert'
 if ! printf '%s\n' "$subject" | grep -Eq "^($types)(\([^)]+\))?!?: [^ ]"; then
-  echo "Sujet de commit hors convention : « $subject »" >&2
-  echo "Attendu : <$types>(portée)?: sujet à l'infinitif, en français." >&2
+  echo "Commit subject does not follow Conventional Commits: \"$subject\"" >&2
+  echo "Expected: <$types>(scope)?: subject" >&2
   exit 1
 fi
