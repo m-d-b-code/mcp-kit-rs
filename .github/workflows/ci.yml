@@ -15,6 +15,9 @@ concurrency:
 
 jobs:
   check:
+    permissions:
+      contents: read
+      statuses: write
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -30,3 +33,10 @@ jobs:
       - run: cargo clippy --locked -- -D warnings
       - run: cargo test --all-features --locked
       - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+      # Renovate's fine-grained token cannot read check runs; this commit status is what it waits for.
+      - name: Report commit status
+        if: (success() || failure()) && startsWith(github.ref_name, 'renovate/') && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATE: ${{ job.status }}
+        run: gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state="$STATE" -f context=ci
