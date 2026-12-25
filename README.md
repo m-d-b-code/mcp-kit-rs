@@ -13,7 +13,7 @@ The shared foundation of Rust MCP servers that sit **behind a gateway**. Rust co
 | `fetch`  | Optional feature: pages of sites that turn plain HTTP clients away, without a browser       |
 
 ```toml
-mcp-kit = { git = "https://github.com/m-d-b-code/mcp-kit-rs", tag = "v0.1.0" }
+mcp-kit = { git = "https://github.com/m-d-b-code/mcp-kit-rs", tag = "v0.1.0", version = "0.1" }
 ```
 
 ```rust
